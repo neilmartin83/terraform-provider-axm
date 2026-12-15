@@ -150,8 +150,8 @@ func TestProviderDataSources(t *testing.T) {
 	ctx := context.Background()
 	dataSources := p.DataSources(ctx)
 
-	if len(dataSources) != 27 {
-		t.Fatalf("expected 27 data sources, got %d", len(dataSources))
+	if len(dataSources) != 28 {
+		t.Fatalf("expected 28 data sources, got %d", len(dataSources))
 	}
 
 	expected := []string{
@@ -168,6 +168,7 @@ func TestProviderDataSources(t *testing.T) {
 		"axm_device_management_service_serial_numbers",
 		"axm_device_management_services",
 		"axm_organization_device",
+		"axm_organization_device_activation_lock_status",
 		"axm_organization_device_applecare_coverage",
 		"axm_organization_device_assigned_server_information",
 		"axm_organization_devices",

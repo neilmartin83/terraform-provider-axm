@@ -35,24 +35,36 @@ output "example_device" {
 
 ### Read-Only
 
+- `available_device_capacity_in_bytes` (Number) The available storage capacity of the device, in bytes.
 - `bluetooth_mac_address` (String) The Bluetooth MAC address of the device.
+- `build_version` (String) The operating system build version of the device.
+- `device_capacity_in_bytes` (Number) The total storage capacity of the device, in bytes.
 - `device_erase_status` (String) The erase status of the device.
 - `device_lock_status` (String) The lock status of the device.
 - `device_model` (String) The model of the device.
 - `device_name` (String) The name of the device.
 - `ethernet_mac_address` (String) The Ethernet MAC address of the device.
 - `imei` (List of String) The IMEI numbers of the device.
+- `installed_apps` (Attributes List) Apps installed on the device (up to 100). (see [below for nested schema](#nestedatt--installed_apps))
+- `is_apple_silicon` (Boolean) A Boolean value indicating whether the device uses Apple silicon.
+- `is_declarative_management_enabled` (Boolean) A Boolean value indicating whether declarative device management is enabled on the device.
 - `is_filevault_enabled` (Boolean) A Boolean value indicating whether FileVault is enabled on the device.
 - `is_firewall_enabled` (Boolean) A Boolean value indicating whether the firewall is enabled on the device.
+- `is_multi_user` (Boolean) A Boolean value indicating whether the device is configured for multiple users.
+- `is_supervised` (Boolean) A Boolean value indicating whether the device is supervised.
+- `is_system_integrity_protection_enabled` (Boolean) A Boolean value indicating whether System Integrity Protection is enabled on the device.
+- `is_user_approved_mdm` (Boolean) A Boolean value indicating whether the MDM enrollment was user-approved.
 - `last_check_in_date_time` (String) The date and time the device last checked in.
+- `last_enrollment` (String) The date and time of the device's last enrollment.
 - `lost_mode_status` (String) The lost mode status of the device.
 - `meid` (List of String) The Mobile Equipment Identifier numbers of the device.
 - `os_version` (String) The operating system version of the device.
 - `platform` (String) The platform of the device.
 - `serial_number` (String) The serial number of the device.
-- `storage_free_capacity` (Number) The free storage capacity of the device, in bytes.
-- `storage_total_capacity` (Number) The total storage capacity of the device, in bytes.
+- `storage_free_capacity` (Number) The free storage capacity of the device, in bytes. Deprecated in favor of `available_device_capacity_in_bytes`.
+- `storage_total_capacity` (Number) The total storage capacity of the device, in bytes. Deprecated in favor of `device_capacity_in_bytes`.
 - `type` (String) The type of the resource.
+- `udid` (String) The unique device identifier (UDID) of the device.
 - `wifi_mac_address` (String) The Wi-Fi MAC address of the device.
 
 <a id="nestedatt--timeouts"></a>
@@ -61,3 +73,15 @@ output "example_device" {
 Optional:
 
 - `read` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
+
+
+<a id="nestedatt--installed_apps"></a>
+### Nested Schema for `installed_apps`
+
+Read-Only:
+
+- `app_name` (String) The name of the app.
+- `app_version` (String) The version of the app.
+- `bundle_id` (String) The bundle identifier of the app.
+- `install_state` (String) The install state of the app.
+- `update_available` (Boolean) A Boolean value indicating whether an update is available for the app.

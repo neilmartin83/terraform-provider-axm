@@ -25,6 +25,24 @@ output "all" {
 
 ### Optional
 
+- `app_name` (String) Filter devices by installed app name. Best-effort on Apple Business API 2.9; Apple errors are surfaced.
+- `app_version` (String) Filter devices by installed app version. Best-effort on Apple Business API 2.9; Apple errors are surfaced.
+- `bundle_id` (String) Filter devices by installed app bundle identifier. Best-effort on Apple Business API 2.9; Apple errors are surfaced.
+- `device_capacity` (String) Filter devices by exact storage capacity (for example, `512GB`). Range operators are not supported by the API.
+- `device_name` (String) Filter devices by device name.
+- `enrollment_type` (String) Filter devices by enrollment type. Possible values: ORGO, UAORGO, BYOD.
+- `fields` (List of String) Fields to return for each MDM device. If omitted, all supported fields are requested. Possible values: serialNumber, deviceName, productFamily, model, deviceCapacity, installedAppCount.
+- `is_apple_silicon` (Boolean) Filter devices by Apple silicon status.
+- `is_supervised` (Boolean) Filter devices by supervision status.
+- `model` (String) Filter devices by model.
+- `os_version` (String) Filter devices by exact operating system version.
+- `os_version_gt` (String) Filter devices with an operating system version greater than this value. Mutually exclusive with other os_version_* attributes.
+- `os_version_gte` (String) Filter devices with an operating system version greater than or equal to this value. Mutually exclusive with other os_version_* attributes.
+- `os_version_lt` (String) Filter devices with an operating system version less than this value. Mutually exclusive with other os_version_* attributes.
+- `os_version_lte` (String) Filter devices with an operating system version less than or equal to this value. Mutually exclusive with other os_version_* attributes.
+- `platform` (String) Filter devices by platform. Possible values: PLATFORM_MACOS, PLATFORM_IOS, PLATFORM_TVOS, PLATFORM_VISIONOS.
+- `product_family` (String) Filter devices by product family. Possible values: PRODUCT_FAMILY_UNKNOWN, PRODUCT_FAMILY_IPAD, PRODUCT_FAMILY_IPOD, PRODUCT_FAMILY_IPHONE, PRODUCT_FAMILY_APPLE_TV, PRODUCT_FAMILY_MAC, PRODUCT_FAMILY_WATCH, PRODUCT_FAMILY_VISION.
+- `serial_number` (String) Filter devices by serial number.
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
 
 ### Read-Only
@@ -49,8 +67,11 @@ Required:
 
 Read-Only:
 
+- `device_capacity` (String) The storage capacity of the device.
 - `device_name` (String) The name of the device.
 - `enrolled_user_id` (String) The unique identifier of the user enrolled with the device.
+- `installed_app_count` (Number) The number of apps installed on the device.
+- `model` (String) The model of the device.
 - `product_family` (String) The product family of the device.
 - `serial_number` (String) The serial number of the device.
 - `type` (String) The type of the resource.

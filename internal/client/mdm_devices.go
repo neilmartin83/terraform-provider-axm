@@ -32,10 +32,13 @@ type MdmDevice struct {
 // MdmDeviceAttribute represents attributes that describe a device management
 // service enrolled device resource.
 type MdmDeviceAttribute struct {
-	DeviceName     string `json:"deviceName,omitempty"`
-	EnrolledUserID string `json:"enrolledUserId,omitempty"`
-	ProductFamily  string `json:"productFamily,omitempty"`
-	SerialNumber   string `json:"serialNumber,omitempty"`
+	DeviceName        string `json:"deviceName,omitempty"`
+	EnrolledUserID    string `json:"enrolledUserId,omitempty"`
+	ProductFamily     string `json:"productFamily,omitempty"`
+	SerialNumber      string `json:"serialNumber,omitempty"`
+	Model             string `json:"model,omitempty"`
+	DeviceCapacity    string `json:"deviceCapacity,omitempty"`
+	InstalledAppCount *int64 `json:"installedAppCount,omitzero"`
 }
 
 // MdmDeviceDetailResponse represents a response that contains the detailed
@@ -57,24 +60,45 @@ type MdmDeviceDetail struct {
 // MdmDeviceDetailAttribute represents detailed attributes that describe a device
 // management service enrolled device resource.
 type MdmDeviceDetailAttribute struct {
-	BluetoothMacAddress  string   `json:"bluetoothMacAddress,omitempty"`
-	DeviceEraseStatus    string   `json:"deviceEraseStatus,omitempty"`
-	DeviceLockStatus     string   `json:"deviceLockStatus,omitempty"`
-	DeviceModel          string   `json:"deviceModel,omitempty"`
-	DeviceName           string   `json:"deviceName,omitempty"`
-	EthernetMacAddress   string   `json:"ethernetMacAddress,omitempty"`
-	IMEI                 []string `json:"imei,omitempty"`
-	IsFileVaultEnabled   *bool    `json:"isFileVaultEnabled,omitzero"`
-	IsFirewallEnabled    *bool    `json:"isFirewallEnabled,omitzero"`
-	LastCheckInDateTime  string   `json:"lastCheckInDateTime,omitempty"`
-	LostModeStatus       string   `json:"lostModeStatus,omitempty"`
-	MEID                 []string `json:"meid,omitempty"`
-	OsVersion            string   `json:"osVersion,omitempty"`
-	Platform             string   `json:"platform,omitempty"`
-	SerialNumber         string   `json:"serialNumber,omitempty"`
-	StorageFreeCapacity  *int64   `json:"storageFreeCapacity,omitzero"`
-	StorageTotalCapacity *int64   `json:"storageTotalCapacity,omitzero"`
-	WifiMacAddress       string   `json:"wifiMacAddress,omitempty"`
+	BluetoothMacAddress                string         `json:"bluetoothMacAddress,omitempty"`
+	DeviceEraseStatus                  string         `json:"deviceEraseStatus,omitempty"`
+	DeviceLockStatus                   string         `json:"deviceLockStatus,omitempty"`
+	DeviceModel                        string         `json:"deviceModel,omitempty"`
+	DeviceName                         string         `json:"deviceName,omitempty"`
+	EthernetMacAddress                 string         `json:"ethernetMacAddress,omitempty"`
+	IMEI                               []string       `json:"imei,omitempty"`
+	IsFileVaultEnabled                 *bool          `json:"isFileVaultEnabled,omitzero"`
+	IsFirewallEnabled                  *bool          `json:"isFirewallEnabled,omitzero"`
+	LastCheckInDateTime                string         `json:"lastCheckInDateTime,omitempty"`
+	LostModeStatus                     string         `json:"lostModeStatus,omitempty"`
+	MEID                               []string       `json:"meid,omitempty"`
+	OsVersion                          string         `json:"osVersion,omitempty"`
+	Platform                           string         `json:"platform,omitempty"`
+	SerialNumber                       string         `json:"serialNumber,omitempty"`
+	StorageFreeCapacity                *int64         `json:"storageFreeCapacity,omitzero"`
+	StorageTotalCapacity               *int64         `json:"storageTotalCapacity,omitzero"`
+	WifiMacAddress                     string         `json:"wifiMacAddress,omitempty"`
+	UDID                               string         `json:"udid,omitempty"`
+	BuildVersion                       string         `json:"buildVersion,omitempty"`
+	IsSupervised                       *bool          `json:"isSupervised,omitzero"`
+	IsAppleSilicon                     *bool          `json:"isAppleSilicon,omitzero"`
+	IsMultiUser                        *bool          `json:"isMultiUser,omitzero"`
+	IsSystemIntegrityProtectionEnabled *bool          `json:"isSystemIntegrityProtectionEnabled,omitzero"`
+	IsUserApprovedMdm                  *bool          `json:"isUserApprovedMdm,omitzero"`
+	IsDeclarativeManagementEnabled     *bool          `json:"isDeclarativeManagementEnabled,omitzero"`
+	LastEnrollment                     string         `json:"lastEnrollment,omitempty"`
+	DeviceCapacityInBytes              *int64         `json:"deviceCapacityInBytes,omitzero"`
+	AvailableDeviceCapacityInBytes     *int64         `json:"availableDeviceCapacityInBytes,omitzero"`
+	InstalledApps                      []InstalledApp `json:"installedApps,omitempty"`
+}
+
+// InstalledApp represents an app installed on an MDM-enrolled device.
+type InstalledApp struct {
+	BundleID        string  `json:"bundleId"`
+	AppName         *string `json:"appName,omitempty"`
+	AppVersion      *string `json:"appVersion,omitempty"`
+	InstallState    *string `json:"installState,omitempty"`
+	UpdateAvailable *bool   `json:"updateAvailable,omitempty"`
 }
 
 // GetMdmDevices retrieves all Apple devices enrolled in a device management

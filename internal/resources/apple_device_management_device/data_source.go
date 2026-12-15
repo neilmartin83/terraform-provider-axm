@@ -5,6 +5,8 @@ package apple_device_management_device
 
 import (
 	"context"
+	"net/url"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/datasource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -17,6 +19,39 @@ import (
 )
 
 var _ datasource.DataSource = &AppleDeviceManagementDeviceDataSource{}
+
+var mdmDeviceDetailFields = []string{
+	"bluetoothMacAddress",
+	"deviceEraseStatus",
+	"deviceLockStatus",
+	"deviceModel",
+	"deviceName",
+	"ethernetMacAddress",
+	"imei",
+	"isFileVaultEnabled",
+	"isFirewallEnabled",
+	"lastCheckInDateTime",
+	"lostModeStatus",
+	"meid",
+	"osVersion",
+	"platform",
+	"serialNumber",
+	"storageFreeCapacity",
+	"storageTotalCapacity",
+	"wifiMacAddress",
+	"udid",
+	"buildVersion",
+	"isSupervised",
+	"isAppleSilicon",
+	"isMultiUser",
+	"isSystemIntegrityProtectionEnabled",
+	"isUserApprovedMdm",
+	"isDeclarativeManagementEnabled",
+	"lastEnrollment",
+	"deviceCapacityInBytes",
+	"availableDeviceCapacityInBytes",
+	"installedApps",
+}
 
 // NewAppleDeviceManagementDeviceDataSource returns a new data source for a single
 // MDM-enrolled device.
@@ -31,27 +66,48 @@ type AppleDeviceManagementDeviceDataSource struct {
 
 // AppleDeviceManagementDeviceDataSourceModel describes the data source data model.
 type AppleDeviceManagementDeviceDataSourceModel struct {
-	ID                   types.String   `tfsdk:"id"`
-	Timeouts             timeouts.Value `tfsdk:"timeouts"`
-	Type                 types.String   `tfsdk:"type"`
-	BluetoothMacAddress  types.String   `tfsdk:"bluetooth_mac_address"`
-	DeviceEraseStatus    types.String   `tfsdk:"device_erase_status"`
-	DeviceLockStatus     types.String   `tfsdk:"device_lock_status"`
-	DeviceModel          types.String   `tfsdk:"device_model"`
-	DeviceName           types.String   `tfsdk:"device_name"`
-	EthernetMacAddress   types.String   `tfsdk:"ethernet_mac_address"`
-	IMEI                 []types.String `tfsdk:"imei"`
-	IsFileVaultEnabled   types.Bool     `tfsdk:"is_filevault_enabled"`
-	IsFirewallEnabled    types.Bool     `tfsdk:"is_firewall_enabled"`
-	LastCheckInDateTime  types.String   `tfsdk:"last_check_in_date_time"`
-	LostModeStatus       types.String   `tfsdk:"lost_mode_status"`
-	MEID                 []types.String `tfsdk:"meid"`
-	OsVersion            types.String   `tfsdk:"os_version"`
-	Platform             types.String   `tfsdk:"platform"`
-	SerialNumber         types.String   `tfsdk:"serial_number"`
-	StorageFreeCapacity  types.Int64    `tfsdk:"storage_free_capacity"`
-	StorageTotalCapacity types.Int64    `tfsdk:"storage_total_capacity"`
-	WifiMacAddress       types.String   `tfsdk:"wifi_mac_address"`
+	ID                                 types.String              `tfsdk:"id"`
+	Timeouts                           timeouts.Value            `tfsdk:"timeouts"`
+	Type                               types.String              `tfsdk:"type"`
+	BluetoothMacAddress                types.String              `tfsdk:"bluetooth_mac_address"`
+	DeviceEraseStatus                  types.String              `tfsdk:"device_erase_status"`
+	DeviceLockStatus                   types.String              `tfsdk:"device_lock_status"`
+	DeviceModel                        types.String              `tfsdk:"device_model"`
+	DeviceName                         types.String              `tfsdk:"device_name"`
+	EthernetMacAddress                 types.String              `tfsdk:"ethernet_mac_address"`
+	IMEI                               []types.String            `tfsdk:"imei"`
+	IsFileVaultEnabled                 types.Bool                `tfsdk:"is_filevault_enabled"`
+	IsFirewallEnabled                  types.Bool                `tfsdk:"is_firewall_enabled"`
+	LastCheckInDateTime                types.String              `tfsdk:"last_check_in_date_time"`
+	LostModeStatus                     types.String              `tfsdk:"lost_mode_status"`
+	MEID                               []types.String            `tfsdk:"meid"`
+	OsVersion                          types.String              `tfsdk:"os_version"`
+	Platform                           types.String              `tfsdk:"platform"`
+	SerialNumber                       types.String              `tfsdk:"serial_number"`
+	StorageFreeCapacity                types.Int64               `tfsdk:"storage_free_capacity"`
+	StorageTotalCapacity               types.Int64               `tfsdk:"storage_total_capacity"`
+	WifiMacAddress                     types.String              `tfsdk:"wifi_mac_address"`
+	UDID                               types.String              `tfsdk:"udid"`
+	BuildVersion                       types.String              `tfsdk:"build_version"`
+	IsSupervised                       types.Bool                `tfsdk:"is_supervised"`
+	IsAppleSilicon                     types.Bool                `tfsdk:"is_apple_silicon"`
+	IsMultiUser                        types.Bool                `tfsdk:"is_multi_user"`
+	IsSystemIntegrityProtectionEnabled types.Bool                `tfsdk:"is_system_integrity_protection_enabled"`
+	IsUserApprovedMdm                  types.Bool                `tfsdk:"is_user_approved_mdm"`
+	IsDeclarativeManagementEnabled     types.Bool                `tfsdk:"is_declarative_management_enabled"`
+	LastEnrollment                     types.String              `tfsdk:"last_enrollment"`
+	DeviceCapacityInBytes              types.Int64               `tfsdk:"device_capacity_in_bytes"`
+	AvailableDeviceCapacityInBytes     types.Int64               `tfsdk:"available_device_capacity_in_bytes"`
+	InstalledApps                      []InstalledAppDetailModel `tfsdk:"installed_apps"`
+}
+
+// InstalledAppDetailModel describes an installed app on an MDM-enrolled device.
+type InstalledAppDetailModel struct {
+	BundleID        types.String `tfsdk:"bundle_id"`
+	AppName         types.String `tfsdk:"app_name"`
+	AppVersion      types.String `tfsdk:"app_version"`
+	InstallState    types.String `tfsdk:"install_state"`
+	UpdateAvailable types.Bool   `tfsdk:"update_available"`
 }
 
 func (d *AppleDeviceManagementDeviceDataSource) Metadata(ctx context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -135,15 +191,87 @@ func (d *AppleDeviceManagementDeviceDataSource) Schema(ctx context.Context, req 
 			},
 			"storage_free_capacity": schema.Int64Attribute{
 				Computed:    true,
-				Description: "The free storage capacity of the device, in bytes.",
+				Description: "The free storage capacity of the device, in bytes. Deprecated in favor of `available_device_capacity_in_bytes`.",
 			},
 			"storage_total_capacity": schema.Int64Attribute{
 				Computed:    true,
-				Description: "The total storage capacity of the device, in bytes.",
+				Description: "The total storage capacity of the device, in bytes. Deprecated in favor of `device_capacity_in_bytes`.",
 			},
 			"wifi_mac_address": schema.StringAttribute{
 				Computed:    true,
 				Description: "The Wi-Fi MAC address of the device.",
+			},
+			"udid": schema.StringAttribute{
+				Computed:    true,
+				Description: "The unique device identifier (UDID) of the device.",
+			},
+			"build_version": schema.StringAttribute{
+				Computed:    true,
+				Description: "The operating system build version of the device.",
+			},
+			"is_supervised": schema.BoolAttribute{
+				Computed:    true,
+				Description: "A Boolean value indicating whether the device is supervised.",
+			},
+			"is_apple_silicon": schema.BoolAttribute{
+				Computed:    true,
+				Description: "A Boolean value indicating whether the device uses Apple silicon.",
+			},
+			"is_multi_user": schema.BoolAttribute{
+				Computed:    true,
+				Description: "A Boolean value indicating whether the device is configured for multiple users.",
+			},
+			"is_system_integrity_protection_enabled": schema.BoolAttribute{
+				Computed:    true,
+				Description: "A Boolean value indicating whether System Integrity Protection is enabled on the device.",
+			},
+			"is_user_approved_mdm": schema.BoolAttribute{
+				Computed:    true,
+				Description: "A Boolean value indicating whether the MDM enrollment was user-approved.",
+			},
+			"is_declarative_management_enabled": schema.BoolAttribute{
+				Computed:    true,
+				Description: "A Boolean value indicating whether declarative device management is enabled on the device.",
+			},
+			"last_enrollment": schema.StringAttribute{
+				Computed:    true,
+				Description: "The date and time of the device's last enrollment.",
+			},
+			"device_capacity_in_bytes": schema.Int64Attribute{
+				Computed:    true,
+				Description: "The total storage capacity of the device, in bytes.",
+			},
+			"available_device_capacity_in_bytes": schema.Int64Attribute{
+				Computed:    true,
+				Description: "The available storage capacity of the device, in bytes.",
+			},
+			"installed_apps": schema.ListNestedAttribute{
+				Computed:    true,
+				Description: "Apps installed on the device (up to 100).",
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"bundle_id": schema.StringAttribute{
+							Computed:    true,
+							Description: "The bundle identifier of the app.",
+						},
+						"app_name": schema.StringAttribute{
+							Computed:    true,
+							Description: "The name of the app.",
+						},
+						"app_version": schema.StringAttribute{
+							Computed:    true,
+							Description: "The version of the app.",
+						},
+						"install_state": schema.StringAttribute{
+							Computed:    true,
+							Description: "The install state of the app.",
+						},
+						"update_available": schema.BoolAttribute{
+							Computed:    true,
+							Description: "A Boolean value indicating whether an update is available for the app.",
+						},
+					},
+				},
 			},
 		},
 	}
@@ -155,6 +283,11 @@ func (d *AppleDeviceManagementDeviceDataSource) Configure(ctx context.Context, r
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	if !common.RequireBusinessScope(c, &resp.Diagnostics, "axm_apple_device_management_device") {
+		return
+	}
+
 	d.client = c
 }
 
@@ -174,7 +307,10 @@ func (d *AppleDeviceManagementDeviceDataSource) Read(ctx context.Context, req da
 	}
 	defer cancel()
 
-	detail, err := d.client.GetMdmDeviceDetail(readCtx, data.ID.ValueString(), nil)
+	queryParams := url.Values{}
+	queryParams.Set("fields[mdmDeviceDetails]", strings.Join(mdmDeviceDetailFields, ","))
+
+	detail, err := d.client.GetMdmDeviceDetail(readCtx, data.ID.ValueString(), queryParams)
 
 	if err != nil {
 		resp.Diagnostics.AddError(
@@ -204,6 +340,28 @@ func (d *AppleDeviceManagementDeviceDataSource) Read(ctx context.Context, req da
 	data.StorageFreeCapacity = types.Int64PointerValue(detail.Attributes.StorageFreeCapacity)
 	data.StorageTotalCapacity = types.Int64PointerValue(detail.Attributes.StorageTotalCapacity)
 	data.WifiMacAddress = types.StringValue(detail.Attributes.WifiMacAddress)
+	data.UDID = types.StringValue(detail.Attributes.UDID)
+	data.BuildVersion = types.StringValue(detail.Attributes.BuildVersion)
+	data.IsSupervised = types.BoolPointerValue(detail.Attributes.IsSupervised)
+	data.IsAppleSilicon = types.BoolPointerValue(detail.Attributes.IsAppleSilicon)
+	data.IsMultiUser = types.BoolPointerValue(detail.Attributes.IsMultiUser)
+	data.IsSystemIntegrityProtectionEnabled = types.BoolPointerValue(detail.Attributes.IsSystemIntegrityProtectionEnabled)
+	data.IsUserApprovedMdm = types.BoolPointerValue(detail.Attributes.IsUserApprovedMdm)
+	data.IsDeclarativeManagementEnabled = types.BoolPointerValue(detail.Attributes.IsDeclarativeManagementEnabled)
+	data.LastEnrollment = types.StringValue(detail.Attributes.LastEnrollment)
+	data.DeviceCapacityInBytes = types.Int64PointerValue(detail.Attributes.DeviceCapacityInBytes)
+	data.AvailableDeviceCapacityInBytes = types.Int64PointerValue(detail.Attributes.AvailableDeviceCapacityInBytes)
+
+	data.InstalledApps = make([]InstalledAppDetailModel, 0, len(detail.Attributes.InstalledApps))
+	for _, app := range detail.Attributes.InstalledApps {
+		data.InstalledApps = append(data.InstalledApps, InstalledAppDetailModel{
+			BundleID:        types.StringValue(app.BundleID),
+			AppName:         common.StringPointerToTypesString(app.AppName),
+			AppVersion:      common.StringPointerToTypesString(app.AppVersion),
+			InstallState:    common.StringPointerToTypesString(app.InstallState),
+			UpdateAvailable: types.BoolPointerValue(app.UpdateAvailable),
+		})
+	}
 
 	tflog.Debug(ctx, "Read apple device management device", map[string]any{
 		"device_id": data.ID.ValueString(),
