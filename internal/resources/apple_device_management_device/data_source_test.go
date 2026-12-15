@@ -39,16 +39,12 @@ func TestAppleDeviceManagementDeviceDataSourceSchema(t *testing.T) {
 		t.Error("expected non-empty schema Description")
 	}
 
-	requiredAttrs := []string{"id"}
-	for _, name := range requiredAttrs {
-		attr, ok := resp.Schema.Attributes[name]
-		if !ok {
-			t.Errorf("attribute %q not found", name)
-			continue
-		}
-		if !attr.IsRequired() {
-			t.Errorf("expected attribute %q to be Required", name)
-		}
+	idAttr, ok := resp.Schema.Attributes["id"]
+	if !ok {
+		t.Fatal("attribute 'id' not found")
+	}
+	if !idAttr.IsRequired() {
+		t.Error("expected attribute 'id' to be Required")
 	}
 
 	computedAttrs := []string{
@@ -57,6 +53,9 @@ func TestAppleDeviceManagementDeviceDataSourceSchema(t *testing.T) {
 		"is_firewall_enabled", "last_check_in_date_time", "lost_mode_status",
 		"os_version", "platform", "serial_number", "storage_free_capacity",
 		"storage_total_capacity", "wifi_mac_address",
+		"udid", "build_version", "is_supervised", "is_apple_silicon", "is_multi_user",
+		"is_system_integrity_protection_enabled", "is_user_approved_mdm", "is_declarative_management_enabled",
+		"last_enrollment", "device_capacity_in_bytes", "available_device_capacity_in_bytes",
 	}
 	for _, name := range computedAttrs {
 		attr, ok := resp.Schema.Attributes[name]
@@ -83,6 +82,25 @@ func TestAppleDeviceManagementDeviceDataSourceSchema(t *testing.T) {
 		}
 		if listAttr.ElementType != types.StringType {
 			t.Errorf("expected attribute %q ElementType to be StringType", name)
+		}
+	}
+
+	installedAppsAttr, ok := resp.Schema.Attributes["installed_apps"]
+	if !ok {
+		t.Fatal("attribute 'installed_apps' not found")
+	}
+	installedApps, ok := installedAppsAttr.(dsschema.ListNestedAttribute)
+	if !ok {
+		t.Fatal("expected 'installed_apps' to be ListNestedAttribute")
+	}
+	for _, name := range []string{"bundle_id", "app_name", "app_version", "install_state", "update_available"} {
+		attr, ok := installedApps.NestedObject.Attributes[name]
+		if !ok {
+			t.Errorf("nested attribute %q not found in installed_apps", name)
+			continue
+		}
+		if !attr.IsComputed() {
+			t.Errorf("expected installed_apps.%s to be Computed", name)
 		}
 	}
 }
